@@ -1,0 +1,10 @@
+/target
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+/storage/app/*.sqlite*
+.env
+/.cargo/config.local.toml
+/.idea

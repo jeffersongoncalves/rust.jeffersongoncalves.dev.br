@@ -1,0 +1,27 @@
+{
+    "private": true,
+    "packageManager": "pnpm@11.22.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "types:check": "vue-tsc --noEmit"
+    },
+    "dependencies": {
+        "@inertiajs/vue3": "^3.11.0",
+        "vue": "^3.5.46"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.3",
+        "@types/node": "^22.13.5",
+        "@vitejs/plugin-vue": "^6.0.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^5.9.3",
+        "vite": "^8.0.0",
+        "vue-tsc": "^3.3.14"
+    },
+    "engines": {
+        "node": ">=22.18.0"
+    }
+}

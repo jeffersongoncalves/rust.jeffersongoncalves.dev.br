@@ -1,0 +1,162 @@
+use laravel::http::client::{self, HttpFake as Fake};
+use laravel::testing::prelude::*;
+use serde_json::{Value, json};
+
+use app::models::{Category, Project};
+
+fn row(id: i64, slug: &str, category: &str, mine: bool, stars: i64) -> Value {
+    json!({
+        "id": id, "slug": slug, "name": slug, "repo": format!("jeffersongoncalves/{slug}"), "category": category,
+        "title": { "en": format!("About {slug}"), "pt": format!("Sobre {slug}") }, "topics": ["laravel"],
+        "versions": [], "stars": stars, "downloads": 10, "featured": mine, "mine": mine, "indexable": mine,
+        "github_url": format!("https://github.com/jeffersongoncalves/{slug}"),
+        "published_at": "2026-01-02T03:04:05.000000Z",
+    })
+}
+
+fn labels() -> Value {
+    json!({
+        "filament_plugin": { "en": "Filament Plugin", "pt_BR": "Plugin Filament" },
+        "laravel_package": { "en": "Laravel Package", "pt_BR": "Pacote Laravel" },
+    })
+}
+
+fn first_page() -> Value {
+    json!({
+        "data": [row(1, "filament-a", "filament_plugin", true, 50), row(2, "laravel-b", "laravel_package", false, 90)],
+        "next_after": 2,
+        "categories": labels(),
+    })
+}
+
+fn fake(after_zero: client::Sequence) -> Fake {
+    client::fake()
+        .with("main.test/api/export/projects?after=0", after_zero)
+        .with(
+            "main.test/api/export/projects?after=2",
+            json!({ "data": [row(3, "filament-c", "filament_plugin", true, 5)], "next_after": null, "categories": labels() }),
+        )
+        .with("main.test/api/export/projects/*/readme", json!({ "html": "<h2>Install</h2>" }))
+}
+
+async fn seed(app: &Application) -> Fake {
+    let http = fake(client::sequence().push(first_page()));
+    app.tick("sync-projects").await.unwrap();
+
+    http
+}
+
+#[laravel::test]
+async fn sync_mirrors_every_page_and_counts_categories(app: Application) -> laravel::Result<()> {
+    let _http = seed(&app).await;
+
+    assert_eq!(Project::query().count().await?, 3);
+
+    let category = Category::query()
+        .filter(Category::value.eq("filament_plugin"))
+        .first()
+        .await?
+        .unwrap();
+    assert_eq!(category.projects, 2);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn sync_drops_rows_the_main_site_no_longer_exports(app: Application) -> laravel::Result<()> {
+    let _http = fake(client::sequence().push(first_page()).push(json!({
+        "data": [row(1, "filament-a", "filament_plugin", true, 50)],
+        "next_after": null,
+        "categories": labels(),
+    })));
+
+    app.tick("sync-projects").await?;
+    app.tick("sync-projects").await?;
+
+    let slugs: Vec<String> = Project::query().pluck(Project::slug).await?;
+    assert_eq!(slugs, ["filament-a"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_bare_root_redirects_to_the_preferred_locale(app: Application) {
+    app.get("/")
+        .header("accept-language", "pt-BR,pt;q=0.9")
+        .await
+        .assert_redirect_to("/pt_BR");
+    app.get("/")
+        .header("accept-language", "de-AT")
+        .await
+        .assert_redirect_to("/de");
+    app.get("/").await.assert_redirect_to("/en");
+}
+
+#[laravel::test]
+async fn home_shows_featured_projects_and_stats(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Home")
+        .equals("locale", "en")
+        .equals("stack", "rust")
+        .equals("stats.total", 3)
+        .equals("stats.mine", 2)
+        .equals("stats.filament", 2)
+        .equals("featured.0.slug", "filament-a")
+        .equals("featured.0.id", 1)
+        .missing("featured.0.remote_id");
+}
+
+#[laravel::test]
+async fn projects_list_own_projects_by_default(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/projects")
+        .await
+        .assert_inertia()
+        .component("Projects/Index")
+        .equals("projects.total", 2)
+        .equals("projects.data.0.slug", "filament-a")
+        .equals("filters.source", "own");
+
+    let total = async |query: &str| -> u64 {
+        let page = app.get(format!("/en/projects?{query}")).await.assert_inertia();
+        page.prop("projects.total").and_then(Value::as_u64).unwrap()
+    };
+
+    assert_eq!(total("source=all&sort=stars").await, 3);
+    assert_eq!(total("source=all&cat=laravel_package").await, 1);
+    assert_eq!(total("source=all&search=FILAMENT").await, 2);
+    assert_eq!(total("source=all&topic=laravel").await, 3);
+    assert_eq!(total("source=all&topic=nope").await, 0);
+    assert_eq!(total("source=bogus&sort=bogus").await, 2);
+
+    app.get("/en/projects?source=all&sort=stars")
+        .await
+        .assert_inertia()
+        .equals("projects.data.0.slug", "laravel-b");
+}
+
+#[laravel::test]
+async fn the_project_page_defers_the_readme(app: Application) {
+    let _http = seed(&app).await;
+
+    let page = app.get("/pt_BR/projects/filament-a").await.assert_inertia();
+
+    page.component("Projects/Show")
+        .equals("project.slug", "filament-a")
+        .missing("readme")
+        .deferred("default", &["readme"]);
+
+    page.load_deferred_props().await.equals("readme", "<h2>Install</h2>");
+}
+
+#[laravel::test]
+async fn unknown_pages_are_not_found(app: Application) {
+    app.get("/en/projects/missing").await.assert_not_found();
+    app.get("/xx/projects").await.assert_not_found();
+}
