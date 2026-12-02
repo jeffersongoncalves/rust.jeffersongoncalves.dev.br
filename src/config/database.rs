@@ -10,6 +10,13 @@ fn database(env: &Env) -> Database {
             "sqlite",
             ConnectionConfig::new("sqlite://storage/app/database.sqlite?mode=rwc"),
         )
+        .add_connection(
+            "postgres",
+            ConnectionConfig::new(
+                env.get("DATABASE_URL")
+                    .unwrap_or("postgres://postgres:postgres@localhost:5432/postgres"),
+            ),
+        )
         .apply_env(env);
 
     database
