@@ -25,6 +25,7 @@ USER app
 ENV APP_ENV=production APP_DEBUG=false SERVER_HOST=0.0.0.0 SERVER_PORT=8000 \
     DB_CONNECTION=sqlite DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc"
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s CMD curl -fsS http://127.0.0.1:8000/up || exit 1
+# Traefik only routes to a healthy container: probe every 2s while starting, or a redeploy sits dark until the first 30s check.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --start-interval=2s --retries=3 CMD curl -fsS http://127.0.0.1:8000/up || exit 1
 # The catalogue is a mirror: migrate, then the sync-projects tick refills it on boot.
 CMD ["sh", "-c", "./app migrate --force && exec ./app"]
