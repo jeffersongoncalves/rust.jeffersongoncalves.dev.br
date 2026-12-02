@@ -13,8 +13,8 @@ fn database(env: &Env) -> Database {
         .add_connection(
             "postgres",
             ConnectionConfig::new(
-                env.get("DATABASE_URL")
-                    .unwrap_or("postgres://postgres:postgres@localhost:5432/postgres"),
+                env.get::<String>("DATABASE_URL")
+                    .unwrap_or_else(|| "postgres://postgres:postgres@localhost:5432/postgres".into()),
             ),
         )
         .apply_env(env);
