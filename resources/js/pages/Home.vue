@@ -21,11 +21,11 @@ function byTopic(topic: string) {
 <template>
     <Layout>
         <section class="py-10">
-            <h1 class="max-w-3xl text-4xl font-bold tracking-tight text-zinc-50 sm:text-5xl">{{ t('heroTitle') }}</h1>
-            <p class="mt-5 max-w-2xl text-lg text-zinc-400">{{ t('heroText') }}</p>
+            <h1 class="max-w-3xl text-5xl font-light text-ink-50 sm:text-7xl">{{ t('heroTitle') }}</h1>
+            <p class="mt-5 max-w-2xl text-lg text-ink-300">{{ t('heroText') }}</p>
             <Link
                 :href="url('/projects')"
-                class="mt-8 inline-flex rounded-lg bg-amber-500 px-5 py-2.5 font-medium text-zinc-950 hover:bg-amber-400"
+                class="mt-8 inline-flex rounded-lg bg-amber-500 px-5 py-2.5 font-medium text-ink-950 hover:bg-amber-400"
             >
                 {{ t('browse') }} →
             </Link>
@@ -40,16 +40,16 @@ function byTopic(topic: string) {
                     [stats.laravel, t('statLaravel')],
                 ]"
                 :key="String(label)"
-                class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5"
+                class="rounded-xl border border-ink-800 bg-ink-900/50 p-5"
             >
                 <div class="text-3xl font-bold text-amber-400">{{ number(Number(value)) }}</div>
-                <div class="mt-1 text-sm text-zinc-400">{{ label }}</div>
+                <div class="mt-1 text-sm text-ink-300">{{ label }}</div>
             </div>
         </section>
 
         <section v-if="featured.length" class="mt-14">
             <div class="mb-5 flex items-center justify-between">
-                <h2 class="text-xl font-semibold text-zinc-100">{{ t('featured') }}</h2>
+                <h2 class="text-xl font-semibold text-ink-100">{{ t('featured') }}</h2>
                 <Link :href="url('/projects')" class="text-sm text-amber-400 hover:underline">{{ t('viewAll') }} →</Link>
             </div>
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

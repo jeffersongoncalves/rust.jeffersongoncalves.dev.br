@@ -38,7 +38,7 @@ watch(() => [form.cat, form.source, form.sort, form.topic], apply);
 
 <template>
     <Layout>
-        <h1 class="text-3xl font-bold text-zinc-50">{{ t('projects') }}</h1>
+        <h1 class="text-4xl text-ink-50 sm:text-5xl">{{ t('projects') }}</h1>
 
         <div class="mt-6 flex flex-col gap-3 lg:flex-row">
             <input
@@ -46,26 +46,26 @@ watch(() => [form.cat, form.source, form.sort, form.topic], apply);
                 type="search"
                 :placeholder="t('search')"
                 :aria-label="t('search')"
-                class="flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none"
+                class="flex-1 rounded-lg border border-ink-800 bg-ink-900 px-4 py-2 text-ink-100 placeholder:text-ink-600 focus:border-amber-500 focus:outline-none"
             />
-            <select v-model="form.cat" :aria-label="t('allCategories')" class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-200">
+            <select v-model="form.cat" :aria-label="t('allCategories')" class="rounded-lg border border-ink-800 bg-ink-900 px-3 py-2 text-ink-200">
                 <option value="">{{ t('allCategories') }}</option>
                 <option v-for="category in categories" :key="category.value" :value="category.value">
                     {{ categoryLabel(categories, category.value) }} ({{ category.count }})
                 </option>
             </select>
-            <select v-model="form.source" class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-200">
+            <select v-model="form.source" class="rounded-lg border border-ink-800 bg-ink-900 px-3 py-2 text-ink-200">
                 <option value="own">{{ t('sourceOwn') }}</option>
                 <option value="all">{{ t('sourceAll') }}</option>
             </select>
-            <select v-model="form.sort" class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-200">
+            <select v-model="form.sort" class="rounded-lg border border-ink-800 bg-ink-900 px-3 py-2 text-ink-200">
                 <option value="stars">{{ t('sortStars') }}</option>
                 <option value="downloads">{{ t('sortDownloads') }}</option>
                 <option value="name">{{ t('sortName') }}</option>
             </select>
         </div>
 
-        <div class="mt-4 flex items-center gap-3 text-sm text-zinc-500">
+        <div class="mt-4 flex items-center gap-3 text-sm text-ink-400">
             <span>{{ t('results', { count: projects.total }) }}</span>
             <button
                 v-if="form.topic"
@@ -86,24 +86,24 @@ watch(() => [form.cat, form.source, form.sort, form.topic], apply);
                 @topic="(topic) => (form.topic = topic)"
             />
         </div>
-        <p v-else class="mt-16 text-center text-zinc-500">{{ t('noResults') }}</p>
+        <p v-else class="mt-16 text-center text-ink-400">{{ t('noResults') }}</p>
 
         <nav v-if="projects.last_page > 1" class="mt-10 flex items-center justify-between text-sm">
             <Link
                 v-if="projects.prev_page_url"
                 :href="projects.prev_page_url"
                 preserve-scroll
-                class="rounded-lg border border-zinc-800 px-4 py-2 hover:border-amber-500/50"
+                class="rounded-lg border border-ink-800 px-4 py-2 hover:border-amber-500/50"
             >
                 ← {{ t('previous') }}
             </Link>
             <span v-else />
-            <span class="text-zinc-500">{{ t('page', { page: projects.current_page, last: projects.last_page }) }}</span>
+            <span class="text-ink-400">{{ t('page', { page: projects.current_page, last: projects.last_page }) }}</span>
             <Link
                 v-if="projects.next_page_url"
                 :href="projects.next_page_url"
                 preserve-scroll
-                class="rounded-lg border border-zinc-800 px-4 py-2 hover:border-amber-500/50"
+                class="rounded-lg border border-ink-800 px-4 py-2 hover:border-amber-500/50"
             >
                 {{ t('next') }} →
             </Link>

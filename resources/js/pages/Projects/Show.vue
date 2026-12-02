@@ -26,18 +26,18 @@ function byTopic(topic: string) {
 
 <template>
     <Layout>
-        <Link :href="url('/projects')" class="text-sm text-zinc-500 hover:text-amber-400">← {{ t('back') }}</Link>
+        <Link :href="url('/projects')" class="text-sm text-ink-400 hover:text-amber-400">← {{ t('back') }}</Link>
 
-        <header class="mt-6 border-b border-zinc-800 pb-8">
+        <header class="mt-6 border-b border-ink-800 pb-8">
             <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-3xl font-bold break-all text-zinc-50">{{ project.name }}</h1>
-                <span class="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
+                <h1 class="text-4xl break-all text-ink-50">{{ project.name }}</h1>
+                <span class="rounded-full bg-ink-800 px-2.5 py-0.5 text-xs text-ink-300">
                     {{ categoryLabel(categories, project.category) }}
                 </span>
             </div>
-            <p v-if="title(project)" class="mt-3 max-w-3xl text-lg text-zinc-400">{{ title(project) }}</p>
+            <p v-if="title(project)" class="mt-3 max-w-3xl text-lg text-ink-300">{{ title(project) }}</p>
 
-            <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-zinc-400">
+            <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-300">
                 <span>★ {{ number(project.stars) }} {{ t('stars') }}</span>
                 <span v-if="project.downloads">↓ {{ project.downloads_label || number(project.downloads) }} {{ t('downloads') }}</span>
                 <span v-if="project.language">{{ project.language }}</span>
@@ -52,7 +52,7 @@ function byTopic(topic: string) {
                     :href="href"
                     target="_blank"
                     rel="noopener"
-                    class="rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:border-amber-500/50 hover:text-amber-400"
+                    class="rounded-lg border border-ink-800 px-3 py-1.5 text-sm text-ink-200 hover:border-amber-500/50 hover:text-amber-400"
                 >
                     {{ label }} ↗
                 </a>
@@ -63,7 +63,7 @@ function byTopic(topic: string) {
                     v-for="topic in project.topics"
                     :key="topic"
                     type="button"
-                    class="font-mono text-xs text-zinc-500 hover:text-amber-400"
+                    class="font-mono text-xs text-ink-400 hover:text-amber-400"
                     @click="byTopic(topic)"
                 >
                     #{{ topic }}
@@ -73,11 +73,11 @@ function byTopic(topic: string) {
 
         <Deferred data="readme">
             <template #fallback>
-                <p class="mt-10 animate-pulse text-zinc-500">{{ t('readmeLoading') }}</p>
+                <p class="mt-10 animate-pulse text-ink-400">{{ t('readmeLoading') }}</p>
             </template>
             <!-- README HTML is sanitized by the main site before export. -->
             <div v-if="readme" class="readme mt-10 max-w-4xl" v-html="readme" />
-            <p v-else class="mt-10 text-zinc-500">{{ t('readmeEmpty') }}</p>
+            <p v-else class="mt-10 text-ink-400">{{ t('readmeEmpty') }}</p>
         </Deferred>
     </Layout>
 </template>
