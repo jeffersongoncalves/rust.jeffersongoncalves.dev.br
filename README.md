@@ -11,7 +11,11 @@ The public side of [jeffersongoncalves.dev.br](https://jeffersongoncalves.dev.br
 - `/{locale}/projects/{slug}`: a project page; the README loads as a deferred prop
 - `/{locale}/articles`, `/news`, `/blog`: the editorial sections, newest first, each with `/{section}/{slug}` pages
 - `/{locale}/links`: sites, YouTube channels, learning resources and awesome lists, with `/links/{slug}` pages
-- `/{locale}/open-source`, `/stack`, `/sponsors`: open source numbers, the stack behind the main site and the ways to sponsor, with the main site's own copy
+- `/{locale}/open-source`, `/sponsors`: open source numbers and the ways to sponsor, with the main site's own copy
+- `/{locale}/stack`: this port's own stack
+- `/{locale}/about`, `/contact`: trajectory, principles and contact channels from the main site
+- `/{locale}/privacy`: this port's own policy (session and XSRF cookies only, no analytics or ads)
+- `/{locale}/developers/mcp`: setup guide for the MCP server, which runs on the main site only
 
 A row requested under another section's URL 301s to its own section.
 
@@ -23,7 +27,7 @@ The site keeps its own SQLite database, a mirror of the main site's catalogue:
 
 - the `sync-projects` tick pulls `GET /api/export/projects?scope=all` (catalogue, editorial and link rows, with each row's rendered `content`) from the main site on boot and then hourly, and replaces the mirror in one transaction.
 - READMEs come from `GET /api/export/projects/{slug}/readme`, already sanitized by the main site, and are cached in memory for 24 hours.
-- The site copy, stats, /stack items and social links come from `GET /api/export/site`: fresh for an hour, then served stale for up to a week while it refreshes in the background.
+- The site copy, stats, about data, MCP guide body and social links come from `GET /api/export/site`: fresh for an hour, then served stale for up to a week while it refreshes in the background.
 
 | Env | Meaning |
 | --- | --- |

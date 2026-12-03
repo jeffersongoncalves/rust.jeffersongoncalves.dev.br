@@ -65,11 +65,19 @@ fn site() -> Value {
                 "sponsors": { "title_1": "Sponsor" },
                 "nav": { "sponsors": "Sponsors" },
                 "home": { "sponsors_body": "Keeping 70+ plugins alive." },
+                "about": { "title_1": "Jefferson", "title_2": "Gonçalves." },
+                "contact": { "title": "Contact" },
+                "privacy": { "title": "Privacy policy" },
+                "mcp_guide": { "title": "MCP Server" },
             },
             "pt": { "stack": { "title": "Tecnologias" } },
         },
         "stats": { "repos": 2, "public_sponsors": 3, "contributions": { "cells": [0, 4], "total": 9 }, "cards": [] },
-        "social": { "sponsors": "https://github.com/sponsors/x" },
+        "social": { "sponsors": "https://github.com/sponsors/x", "email": "me@example.test", "github": "https://github.com/x" },
+        "timeline": [{ "year": "2024", "title": { "en": "Dev" }, "period": { "en": "now" }, "desc": { "en": "Work" }, "stack": ["PHP"], "parallel": false }],
+        "education": [],
+        "principles": [{ "title": { "en": "Tests" }, "desc": { "en": "Always" } }],
+        "mcp_body": { "en": "<h2>Endpoint</h2>", "es": "<h2>Endpoint ES</h2>" },
     })
 }
 
@@ -187,6 +195,52 @@ async fn the_project_page_defers_the_readme(app: Application) {
         .deferred("default", &["readme"]);
 
     page.load_deferred_props().await.equals("readme", "<h2>Install</h2>");
+}
+
+#[laravel::test]
+async fn about_contact_privacy_and_mcp_pages_render(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/about")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("About")
+        .equals("copy.title_1", "Jefferson")
+        .equals("timeline.0.title.en", "Dev")
+        .equals("principles.0.desc.en", "Always")
+        .equals("github", "https://github.com/x");
+
+    app.get("/pt_BR/contact")
+        .await
+        .assert_inertia()
+        .component("Contact")
+        .equals("copy.title", "Contact")
+        .equals("social.email", "me@example.test");
+
+    // The port's own policy, with the contact email filled in.
+    let privacy = app.get("/pt_BR/privacy").await.assert_inertia();
+    privacy.component("Privacy").equals("copy.title", "Privacy policy");
+    let first = privacy
+        .prop("sections.0.p.0")
+        .and_then(Value::as_str)
+        .unwrap()
+        .to_owned();
+    assert!(
+        first.contains("me@example.test") && first.starts_with("Este site"),
+        "{first}"
+    );
+
+    app.get("/es/developers/mcp")
+        .await
+        .assert_inertia()
+        .component("Mcp")
+        .equals("body", "<h2>Endpoint ES</h2>")
+        .equals("endpoint", "https://main.test/mcp");
+    app.get("/de/developers/mcp")
+        .await
+        .assert_inertia()
+        .equals("body", "<h2>Endpoint</h2>");
 }
 
 #[laravel::test]

@@ -3,7 +3,9 @@ use laravel::prelude::*;
 
 use laravel::http::File;
 
-use crate::http::handlers::{assets, editorials, home, links, locales, open_source, projects, sponsors, stack};
+use crate::http::handlers::{
+    about, assets, contact, editorials, home, links, locales, mcp, open_source, privacy, projects, sponsors, stack,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", locales::show);
@@ -23,6 +25,10 @@ pub fn routes(route: &mut Router) {
         route.get("/stack", stack::index);
         route.get("/open-source", open_source::index);
         route.get("/sponsors", sponsors::index);
+        route.get("/about", about::index);
+        route.get("/contact", contact::index);
+        route.get("/privacy", privacy::index);
+        route.get("/developers/mcp", mcp::index);
         route.get("/{section}", editorials::index);
         route.get("/{section}/{project:slug}", editorials::show);
     });

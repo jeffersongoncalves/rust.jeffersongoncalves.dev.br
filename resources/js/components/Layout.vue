@@ -8,6 +8,7 @@ const page = usePage<SharedProps>();
 const { t, url, stack, locale } = useI18n();
 
 const nav = [
+    ['about', 'about'],
     ['projects', 'projects'],
     ['articles', 'articles'],
     ['news', 'news'],
@@ -16,6 +17,11 @@ const nav = [
     ['open-source', 'openSource'],
     ['stack', 'navStack'],
     ['sponsors', 'sponsors'],
+] as const;
+const footer = [
+    ['contact', 'contact'],
+    ['privacy', 'privacy'],
+    ['developers/mcp', 'mcp'],
 ] as const;
 const section = computed(() => page.url.split('?')[0].split('/')[2] ?? '');
 
@@ -68,7 +74,10 @@ function switchTo(target: Locale): string {
         <footer class="border-t border-ink-800/80">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-ink-400">
                 <span>{{ t('poweredBy') }} · Inertia · Vue</span>
-                <a :href="page.props.mainUrl" class="text-amber-400 hover:underline">{{ t('mainSite') }} →</a>
+                <div class="flex flex-wrap items-center gap-4">
+                    <Link v-for="[path, key] in footer" :key="path" :href="url(`/${path}`)" class="hover:text-ink-100">{{ t(key) }}</Link>
+                    <a :href="page.props.mainUrl" class="text-amber-400 hover:underline">{{ t('mainSite') }} →</a>
+                </div>
             </div>
         </footer>
     </div>
