@@ -1,3 +1,4 @@
+pub mod assets;
 pub mod editorials;
 pub mod home;
 pub mod links;

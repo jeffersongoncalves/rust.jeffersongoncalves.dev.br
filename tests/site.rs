@@ -190,6 +190,17 @@ async fn the_project_page_defers_the_readme(app: Application) {
 }
 
 #[laravel::test]
+async fn public_files_are_not_swallowed_by_the_locale_routes(app: Application) {
+    app.get("/favicon.ico").await.assert_ok();
+    app.get("/apple-touch-icon.png").await.assert_ok();
+    app.get("/build/missing.js").await.assert_not_found();
+    app.get("/build/../Cargo.toml").await.assert_not_found();
+    app.get("/build/assets/%2E%2E/%2E%2E/Cargo.toml")
+        .await
+        .assert_not_found();
+}
+
+#[laravel::test]
 async fn unknown_pages_are_not_found(app: Application) {
     app.get("/en/projects/missing").await.assert_not_found();
     app.get("/xx/projects").await.assert_not_found();

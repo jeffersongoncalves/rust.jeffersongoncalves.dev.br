@@ -1,10 +1,18 @@
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{editorials, home, links, locales, open_source, projects, sponsors, stack};
+use laravel::http::File;
+
+use crate::http::handlers::{assets, editorials, home, links, locales, open_source, projects, sponsors, stack};
 
 pub fn routes(route: &mut Router) {
     route.get("/", locales::show);
+
+    // A fixed segment beats `{locale}`, so these never reach the page routes.
+    route.get("/build/{*path}", assets::show);
+    for file in assets::ROOT_FILES {
+        route.get(file, async move || File::new(format!("public{file}")));
+    }
 
     route.prefix("/{locale}").group(|route| {
         route.get("/", home::index);
