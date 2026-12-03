@@ -22,8 +22,8 @@ COPY resources/views ./resources/views
 COPY --from=assets /src/public/build ./public/build
 RUN mkdir -p storage/app storage/logs && chown -R app:app storage
 USER app
-ENV APP_ENV=production APP_DEBUG=false SERVER_HOST=0.0.0.0 SERVER_PORT=8000 \
-    DB_CONNECTION=sqlite DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc"
+# No database default here: process variables beat a mounted .env, so DATABASE_URL must come from the deploy.
+ENV APP_ENV=production APP_DEBUG=false SERVER_HOST=0.0.0.0 SERVER_PORT=8000
 EXPOSE 8000
 # Traefik only routes to a healthy container: probe every 2s while starting, or a redeploy sits dark until the first 30s check.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --start-interval=2s --retries=3 CMD curl -fsS http://127.0.0.1:8000/up || exit 1
