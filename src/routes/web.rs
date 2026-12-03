@@ -4,8 +4,32 @@ use laravel::prelude::*;
 use laravel::http::File;
 
 use crate::http::handlers::{
-    about, assets, contact, editorials, home, links, locales, mcp, open_source, privacy, projects, sponsors, stack,
+    about, assets, contact, editorials, feeds, home, links, llms, locales, mcp, open_source, privacy, projects,
+    sitemap, sponsors, stack,
 };
+
+const LEGACY_PATHS: [&str; 20] = [
+    "/about",
+    "/projects",
+    "/projects/{slug}",
+    "/articles",
+    "/articles/feed",
+    "/articles/{slug}",
+    "/news",
+    "/news/feed",
+    "/news/{slug}",
+    "/blog",
+    "/blog/feed",
+    "/blog/{slug}",
+    "/links",
+    "/links/{slug}",
+    "/open-source",
+    "/stack",
+    "/sponsors",
+    "/developers/mcp",
+    "/privacy",
+    "/contact",
+];
 
 pub fn routes(route: &mut Router) {
     route.get("/", locales::show);
@@ -14,6 +38,13 @@ pub fn routes(route: &mut Router) {
     route.get("/build/{*path}", assets::show);
     for file in assets::ROOT_FILES {
         route.get(file, async move || File::new(format!("public{file}")));
+    }
+    route.get("/sitemap.xml", sitemap::index);
+    route.get("/llms.txt", llms::index);
+
+    // Pre-i18n URLs still linked from elsewhere.
+    for path in LEGACY_PATHS {
+        route.get(path, locales::legacy);
     }
 
     route.prefix("/{locale}").group(|route| {
@@ -30,6 +61,7 @@ pub fn routes(route: &mut Router) {
         route.get("/privacy", privacy::index);
         route.get("/developers/mcp", mcp::index);
         route.get("/{section}", editorials::index);
+        route.get("/{section}/feed", feeds::index);
         route.get("/{section}/{project:slug}", editorials::show);
     });
 

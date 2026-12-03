@@ -9,8 +9,8 @@ use crate::models::{Locale, Project, Section};
 /// `/{locale}/{section}` for the dated editorial sections: articles, news and blog.
 #[derive(Deserialize)]
 pub struct EditorialParams {
-    locale: Locale,
-    section: Section,
+    pub locale: Locale,
+    pub section: Section,
 }
 
 pub async fn index(Params(EditorialParams { section, .. }): Params<EditorialParams>) -> laravel::Result<Page> {
@@ -24,17 +24,22 @@ pub async fn index(Params(EditorialParams { section, .. }): Params<EditorialPara
         .paginate(12)
         .await?;
 
-    let (title, description) = match section {
+    let (title, description) = heading(section);
+    head::merge(Head::new().title(title).description(description));
+
+    Ok(inertia::render("Editorials/Index", props! { section, projects }))
+}
+
+/// The section's title and description, shared with its RSS feed.
+pub fn heading(section: Section) -> (&'static str, &'static str) {
+    match section {
         Section::News => ("News", "Tech and market news worth following."),
         Section::Blog => (
             "Blog",
             "Posts about Laravel, Filament, PHP and running this site in production.",
         ),
         _ => ("Articles", "Interesting articles and links worth reading."),
-    };
-    head::merge(Head::new().title(title).description(description));
-
-    Ok(inertia::render("Editorials/Index", props! { section, projects }))
+    }
 }
 
 pub async fn show(

@@ -17,7 +17,10 @@ The public side of [jeffersongoncalves.dev.br](https://jeffersongoncalves.dev.br
 - `/{locale}/privacy`: this port's own policy (session and XSRF cookies only, no analytics or ads)
 - `/{locale}/developers/mcp`: setup guide for the MCP server, which runs on the main site only
 
-A row requested under another section's URL 301s to its own section.
+- `/{locale}/{articles,news,blog}/feed`: RSS 2.0 of the section's newest 50 rows
+- `/sitemap.xml` (every page and indexable row, with hreflang alternates), `/llms.txt` and `/robots.txt`
+
+A row requested under another section's URL 301s to its own section. Pre-i18n URLs such as `/about` or `/projects/{slug}` 301 to the preferred locale, query kept.
 
 Locales: `pt_BR`, `en`, `es`, `fr`, `de`. A bare `/` redirects by `Accept-Language`.
 

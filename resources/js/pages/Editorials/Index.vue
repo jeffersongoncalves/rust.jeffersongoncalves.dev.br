@@ -7,13 +7,14 @@ import type { Paginator, Project } from '../../types';
 
 defineProps<{ section: 'articles' | 'news' | 'blog'; projects: Paginator<Project> }>();
 
-const { t } = useI18n();
+const { t, url } = useI18n();
 </script>
 
 <template>
     <Layout>
         <h1 class="text-4xl text-ink-50 sm:text-5xl">{{ t(section) }}</h1>
         <p class="mt-4 max-w-2xl text-lg text-ink-300">{{ t(`${section}Sub`) }}</p>
+        <a :href="url(`/${section}/feed`)" class="mt-3 inline-block font-mono text-xs text-amber-400 hover:text-amber-300">RSS</a>
 
         <div v-if="projects.data.length" class="mt-10 grid gap-4 md:grid-cols-2">
             <ProjectCard v-for="project in projects.data" :key="project.id" :project :categories="[]" :section />

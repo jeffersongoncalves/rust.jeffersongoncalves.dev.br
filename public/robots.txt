@@ -1,0 +1,24 @@
+# AI preferences (contentsignals.org): search and AI answers may use and cite
+# the site (it ships /llms.txt); no model training.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+# Filtered/sorted/paginated listing variants all canonicalize to the bare listing.
+Disallow: /*/projects?
+Disallow: /*/links?
+Disallow: /*/articles?
+Disallow: /*/news?
+Disallow: /*/blog?
+
+# AI training crawlers (ai-train=no).
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+Disallow: /
+
+Sitemap: https://rust.jeffersongoncalves.dev.br/sitemap.xml

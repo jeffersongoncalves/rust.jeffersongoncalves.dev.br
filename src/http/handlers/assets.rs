@@ -3,7 +3,8 @@ use laravel::prelude::*;
 use serde::Deserialize;
 
 /// Files in `public/` the framework would serve itself, were `/{locale}/...` not matching them first.
-pub const ROOT_FILES: [&str; 5] = [
+pub const ROOT_FILES: [&str; 6] = [
+    "/robots.txt",
     "/favicon.ico",
     "/favicon-16x16.png",
     "/favicon-32x32.png",

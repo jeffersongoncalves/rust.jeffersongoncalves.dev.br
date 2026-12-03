@@ -258,6 +258,58 @@ async fn public_files_are_not_swallowed_by_the_locale_routes(app: Application) {
 }
 
 #[laravel::test]
+async fn editorial_sections_have_rss_feeds(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/pt_BR/blog/feed")
+        .await
+        .assert_ok()
+        .assert_header("content-type", "application/rss+xml; charset=utf-8")
+        .assert_see_html("<language>pt-BR</language>")
+        .assert_see_html("/pt_BR/blog/post-e</link>")
+        .assert_see_html("<description>Sobre post-e</description>")
+        .assert_see_html("<pubDate>Sun, 01 Mar 2026 00:00:00 +0000</pubDate>");
+
+    app.get("/en/projects/feed").await.assert_not_found();
+}
+
+#[laravel::test]
+async fn crawler_files_list_the_site(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/sitemap.xml")
+        .await
+        .assert_ok()
+        .assert_see_html("/de/projects/filament-a</loc>")
+        .assert_see_html("hreflang=\"pt-BR\"")
+        // Third-party rows are noindex.
+        .assert_dont_see("laravel-b");
+
+    app.get("/llms.txt")
+        .await
+        .assert_ok()
+        .assert_see("/en/projects/filament-a): About filament-a")
+        .assert_see("## Blog\n- [post-e]");
+
+    app.get("/robots.txt").await.assert_ok().assert_see("Sitemap:");
+}
+
+#[laravel::test]
+async fn unprefixed_urls_redirect_to_the_preferred_locale(app: Application) {
+    app.get("/about")
+        .header("accept-language", "es")
+        .await
+        .assert_status(301)
+        .assert_header("location", "/es/about");
+    app.get("/projects?sort=stars")
+        .await
+        .assert_header("location", "/en/projects?sort=stars");
+    app.get("/blog/post-e")
+        .await
+        .assert_header("location", "/en/blog/post-e");
+}
+
+#[laravel::test]
 async fn unknown_pages_are_not_found(app: Application) {
     app.get("/en/projects/missing").await.assert_not_found();
     app.get("/xx/projects").await.assert_not_found();
