@@ -1,4 +1,6 @@
+pub mod editorials;
 pub mod home;
+pub mod links;
 pub mod locales;
 pub mod projects;
 

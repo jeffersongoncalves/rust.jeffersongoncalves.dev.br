@@ -3,11 +3,25 @@ import { Deferred, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Layout from '../../components/Layout.vue';
 import { useI18n } from '../../i18n';
-import type { Category, Project } from '../../types';
+import type { Category, Project, Section } from '../../types';
 
-const props = defineProps<{ project: Project; categories: Category[]; readme?: string | null }>();
+const props = defineProps<{ project: Project; categories: Category[]; section: Section; has_readme: boolean; readme?: string | null }>();
 
-const { t, url, title, categoryLabel, number } = useI18n();
+const { t, url, title, categoryLabel, number, content } = useI18n();
+
+const back = computed(() =>
+    ({ projects: `← ${t('back')}`, articles: t('backArticles'), news: t('backNews'), blog: t('backBlog'), links: t('backLinks') })[props.section],
+);
+
+// Editorial rows and sites/videos/channels point at someone else's page instead of carrying a README...
+const external = computed(() => {
+    const cta = (
+        { article: 'readArticle', news: 'readNews', youtube_video: 'watchVideo', youtube_channel: 'openChannel', website: 'visitSite' } as const
+    )[props.project.category as 'article'];
+    const href = props.project.docs_url || props.project.demo_url || props.project.github_url;
+
+    return cta && href ? { cta, href } : null;
+});
 
 const links = computed(() =>
     [
@@ -26,7 +40,7 @@ function byTopic(topic: string) {
 
 <template>
     <Layout>
-        <Link :href="url('/projects')" class="text-sm text-ink-400 hover:text-amber-400">← {{ t('back') }}</Link>
+        <Link :href="url(`/${section}`)" class="text-sm text-ink-400 hover:text-amber-400">{{ back }}</Link>
 
         <header class="mt-6 border-b border-ink-800 pb-8">
             <div class="flex flex-wrap items-center gap-3">
@@ -71,7 +85,20 @@ function byTopic(topic: string) {
             </div>
         </header>
 
-        <Deferred data="readme">
+        <!-- Content HTML is sanitized by the main site before export. -->
+        <div v-if="content(project)" class="readme mt-10 max-w-4xl" v-html="content(project)" />
+
+        <a
+            v-if="external"
+            :href="external.href"
+            target="_blank"
+            rel="noopener"
+            class="mt-10 inline-flex rounded-lg bg-amber-500 px-5 py-2.5 font-medium text-ink-950 hover:bg-amber-400"
+        >
+            {{ t(external.cta) }} ↗
+        </a>
+
+        <Deferred v-else-if="has_readme" data="readme">
             <template #fallback>
                 <p class="mt-10 animate-pulse text-ink-400">{{ t('readmeLoading') }}</p>
             </template>

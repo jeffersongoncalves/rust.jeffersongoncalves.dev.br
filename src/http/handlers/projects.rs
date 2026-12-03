@@ -1,6 +1,7 @@
 use super::Localized;
 use crate::actions;
-use crate::models::{Category, Project};
+use crate::models::Locale;
+use crate::models::{Category, Project, Section};
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -57,6 +58,7 @@ pub async fn index(Params(_): Params<Localized>, Query(mut filters): Query<Filte
     };
 
     let projects = Project::query()
+        .filter(!Project::category.is_in(Section::OUTSIDE_CATALOGUE))
         .filter((!filters.cat.is_empty()).then(|| Project::category.eq(&filters.cat)))
         .filter((filters.source == Source::Own).then(|| Project::mine.eq(true)))
         .filter((!filters.topic.is_empty()).then(|| Project::topics.json_contains(&filters.topic)))
@@ -68,7 +70,7 @@ pub async fn index(Params(_): Params<Localized>, Query(mut filters): Query<Filte
         .appends(&filters);
 
     let categories = Category::query()
-        .filter(Category::projects.gt(0))
+        .filter(Category::projects.gt(0) & !Category::value.is_in(Section::OUTSIDE_CATALOGUE))
         .order_by(Category::projects.desc())
         .get()
         .await?;
@@ -85,7 +87,22 @@ pub async fn index(Params(_): Params<Localized>, Query(mut filters): Query<Filte
     ))
 }
 
-pub async fn show(Params(Localized { locale }): Params<Localized>, project: Project) -> laravel::Result<Page> {
+pub async fn show(Params(Localized { locale }): Params<Localized>, project: Project) -> laravel::Result<Response> {
+    show_in(Section::Projects, locale, project).await
+}
+
+/// Renders a row under the section the URL names, or 301s it to its own section...
+pub async fn show_in(section: Section, locale: Locale, project: Project) -> laravel::Result<Response> {
+    if project.section() != section {
+        let path = format!("/{}/{}/{}", locale.code(), project.section().path(), project.slug);
+
+        return Ok(Redirect::to(path).permanent().into_response());
+    }
+
+    Ok(render_show(locale, project).await?.into_response())
+}
+
+async fn render_show(locale: Locale, project: Project) -> laravel::Result<Page> {
     let categories = Category::query().get().await?;
 
     head::merge(Head::new().title(&project.name).description(project.title_in(locale)));
@@ -94,13 +111,16 @@ pub async fn show(Params(Localized { locale }): Params<Localized>, project: Proj
     }
 
     let slug = project.slug.clone();
+    let has_readme = project.has_readme();
 
     Ok(inertia::render(
         "Projects/Show",
         props! {
+            section => project.section(),
+            has_readme,
             project,
             categories,
-            readme => inertia::defer(async move || actions::readme(slug).await),
+            readme => inertia::defer(async move || if has_readme { actions::readme(slug).await } else { None }),
         },
     ))
 }

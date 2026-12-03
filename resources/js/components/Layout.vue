@@ -7,6 +7,7 @@ import type { Locale, SharedProps } from '../types';
 const page = usePage<SharedProps>();
 const { t, url, stack, locale } = useI18n();
 
+const nav = ['projects', 'articles', 'news', 'blog', 'links'] as const;
 const section = computed(() => page.url.split('?')[0].split('/')[2] ?? '');
 
 function switchTo(target: Locale): string {
@@ -19,21 +20,23 @@ function switchTo(target: Locale): string {
 <template>
     <div class="flex min-h-screen flex-col">
         <header class="sticky top-0 z-10 border-b border-ink-800/80 bg-ink-950/85 backdrop-blur">
-            <nav class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+            <nav class="mx-auto flex max-w-6xl items-center gap-4 overflow-x-auto px-4 py-3 whitespace-nowrap sm:gap-6">
                 <Link :href="url()" class="flex items-center gap-2 font-semibold text-ink-100">
                     <span class="rounded-md bg-amber-500 px-1.5 py-0.5 font-mono text-xs text-ink-950">JG</span>
-                    <span class="hidden sm:inline">Jefferson Gonçalves</span>
+                    <span class="hidden lg:inline">Jefferson Gonçalves</span>
                     <span class="rounded-full border border-amber-500/40 px-2 py-0.5 font-mono text-[11px] text-amber-400">{{ stack }}</span>
                 </Link>
                 <Link :href="url()" :class="section === '' ? 'text-amber-400' : 'text-ink-300 hover:text-ink-100'" class="text-sm">
                     {{ t('home') }}
                 </Link>
                 <Link
-                    :href="url('/projects')"
-                    :class="section === 'projects' ? 'text-amber-400' : 'text-ink-300 hover:text-ink-100'"
+                    v-for="item in nav"
+                    :key="item"
+                    :href="url(`/${item}`)"
+                    :class="section === item ? 'text-amber-400' : 'text-ink-300 hover:text-ink-100'"
                     class="text-sm"
                 >
-                    {{ t('projects') }}
+                    {{ t(item) }}
                 </Link>
                 <div class="ml-auto flex items-center gap-1">
                     <Link

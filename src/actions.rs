@@ -28,6 +28,8 @@ struct ExportProject {
     category: String,
     #[serde(default, deserialize_with = "object_or_empty")]
     title: HashMap<String, String>,
+    #[serde(default, deserialize_with = "object_or_empty")]
+    content: HashMap<String, String>,
     language: Option<String>,
     topics: Option<Vec<String>>,
     versions: Option<Vec<String>>,
@@ -56,7 +58,7 @@ struct ExportReadme {
     html: Option<String>,
 }
 
-/// Pulls every catalogue row from the main site's export API and replaces the local mirror with it.
+/// Pulls every published row (catalogue, editorial and links) from the main site's export API and replaces the local mirror with it.
 pub async fn sync_catalogue() -> laravel::Result<()> {
     let api = export_api();
     let mut projects = Vec::new();
@@ -66,7 +68,7 @@ pub async fn sync_catalogue() -> laravel::Result<()> {
     loop {
         let page: ExportPage = api
             .get("/api/export/projects")
-            .query([("after", after)])
+            .query([("after", after.to_string()), ("scope", "all".to_string())])
             .await?
             .json()?;
 
@@ -98,6 +100,7 @@ pub async fn sync_catalogue() -> laravel::Result<()> {
                     repo: project.repo.clone(),
                     category: project.category.clone(),
                     title: Json(project.title.clone()),
+                    content: Json(project.content.clone()),
                     language: project.language.clone(),
                     topics: Json(project.topics.clone().unwrap_or_default()),
                     versions: Json(project.versions.clone().unwrap_or_default()),

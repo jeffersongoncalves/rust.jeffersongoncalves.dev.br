@@ -1,7 +1,7 @@
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{home, locales, projects};
+use crate::http::handlers::{editorials, home, links, locales, projects};
 
 pub fn routes(route: &mut Router) {
     route.get("/", locales::show);
@@ -10,6 +10,10 @@ pub fn routes(route: &mut Router) {
         route.get("/", home::index);
         route.get("/projects", projects::index);
         route.get("/projects/{project:slug}", projects::show);
+        route.get("/links", links::index);
+        route.get("/links/{project:slug}", links::show);
+        route.get("/{section}", editorials::index);
+        route.get("/{section}/{project:slug}", editorials::show);
     });
 
     route

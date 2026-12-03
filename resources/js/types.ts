@@ -1,5 +1,7 @@
 export type Locale = 'pt_BR' | 'en' | 'es' | 'fr' | 'de';
 
+export type Section = 'projects' | 'articles' | 'news' | 'blog' | 'links';
+
 export interface Project {
     id: number;
     slug: string;
@@ -7,6 +9,7 @@ export interface Project {
     repo: string | null;
     category: string;
     title: Record<string, string> | null;
+    content: Record<string, string> | null;
     language: string | null;
     topics: string[] | null;
     versions: string[] | null;

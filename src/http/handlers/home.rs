@@ -5,19 +5,23 @@ use laravel::task;
 use serde_json::json;
 
 use super::Localized;
-use crate::models::{Category, Project};
+use crate::models::{Category, Project, Section};
 
 pub async fn index(Params(_): Params<Localized>) -> laravel::Result<Page> {
     let (featured, categories, total, mine, filament, laravel) = task::try_join!(
         Project::query()
-            .filter(Project::featured.eq(true))
+            .filter(Project::featured.eq(true) & !Project::category.is_in(Section::OUTSIDE_CATALOGUE))
             .order_by(Project::stars.desc())
             .order_by(Project::id)
             .limit(6)
             .get(),
         Category::query().get(),
-        Project::query().count(),
-        Project::query().filter(Project::mine.eq(true)).count(),
+        Project::query()
+            .filter(!Project::category.is_in(Section::OUTSIDE_CATALOGUE))
+            .count(),
+        Project::query()
+            .filter(Project::mine.eq(true) & !Project::category.is_in(Section::OUTSIDE_CATALOGUE))
+            .count(),
         own_in("filament_plugin"),
         own_in("laravel_package"),
     )?;

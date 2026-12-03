@@ -14,6 +14,14 @@ fn row(id: i64, slug: &str, category: &str, mine: bool, stars: i64) -> Value {
     })
 }
 
+fn post(id: i64, slug: &str) -> Value {
+    let mut post = row(id, slug, "post", true, 0);
+    post["content"] = json!({ "en": "<p>Hello</p>" });
+    post["published_at"] = json!("2026-03-01T00:00:00.000000Z");
+
+    post
+}
+
 fn labels() -> Value {
     json!({
         "filament_plugin": { "en": "Filament Plugin", "pt_BR": "Plugin Filament" },
@@ -31,12 +39,20 @@ fn first_page() -> Value {
 
 fn fake(after_zero: client::Sequence) -> Fake {
     client::fake()
-        .with("main.test/api/export/projects?after=0", after_zero)
+        .with("main.test/api/export/projects?after=0&scope=all", after_zero)
         .with(
-            "main.test/api/export/projects?after=2",
-            json!({ "data": [row(3, "filament-c", "filament_plugin", true, 5)], "next_after": null, "categories": labels() }),
+            "main.test/api/export/projects?after=2&scope=all",
+            json!({ "data": [
+                row(3, "filament-c", "filament_plugin", true, 5),
+                row(4, "article-d", "article", true, 0),
+                post(5, "post-e"),
+                row(6, "site-f", "website", false, 0),
+            ], "next_after": null, "categories": labels() }),
         )
-        .with("main.test/api/export/projects/*/readme", json!({ "html": "<h2>Install</h2>" }))
+        .with(
+            "main.test/api/export/projects/*/readme",
+            json!({ "html": "<h2>Install</h2>" }),
+        )
 }
 
 async fn seed(app: &Application) -> Fake {
@@ -50,7 +66,7 @@ async fn seed(app: &Application) -> Fake {
 async fn sync_mirrors_every_page_and_counts_categories(app: Application) -> laravel::Result<()> {
     let _http = seed(&app).await;
 
-    assert_eq!(Project::query().count().await?, 3);
+    assert_eq!(Project::query().count().await?, 6);
 
     let category = Category::query()
         .filter(Category::value.eq("filament_plugin"))
@@ -159,4 +175,61 @@ async fn the_project_page_defers_the_readme(app: Application) {
 async fn unknown_pages_are_not_found(app: Application) {
     app.get("/en/projects/missing").await.assert_not_found();
     app.get("/xx/projects").await.assert_not_found();
+}
+
+#[laravel::test]
+async fn editorial_sections_list_their_own_rows(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/articles")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Editorials/Index")
+        .equals("section", "articles")
+        .equals("projects.total", 1)
+        .equals("projects.data.0.slug", "article-d");
+
+    app.get("/en/blog/post-e")
+        .await
+        .assert_inertia()
+        .component("Projects/Show")
+        .equals("section", "blog")
+        .equals("project.content.en", "<p>Hello</p>");
+}
+
+#[laravel::test]
+async fn links_list_external_rows_only(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/links")
+        .await
+        .assert_inertia()
+        .component("Links/Index")
+        .equals("projects.total", 1)
+        .equals("projects.data.0.slug", "site-f");
+
+    app.get("/en/links?cat=awesome_list")
+        .await
+        .assert_inertia()
+        .equals("projects.total", 0);
+    app.get("/en/links/site-f")
+        .await
+        .assert_inertia()
+        .equals("section", "links");
+}
+
+#[laravel::test]
+async fn rows_requested_under_another_section_redirect_to_their_own(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/projects/article-d")
+        .await
+        .assert_redirect_to("/en/articles/article-d");
+    app.get("/pt_BR/news/filament-a")
+        .await
+        .assert_redirect_to("/pt_BR/projects/filament-a");
+    app.get("/en/links/post-e").await.assert_redirect_to("/en/blog/post-e");
+    app.get("/en/bogus").await.assert_not_found();
+    app.get("/en/articles/missing").await.assert_not_found();
 }

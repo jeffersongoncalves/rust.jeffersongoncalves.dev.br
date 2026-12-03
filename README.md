@@ -9,6 +9,10 @@ The public side of [jeffersongoncalves.dev.br](https://jeffersongoncalves.dev.br
 - `/{locale}`: home with featured projects and catalogue stats
 - `/{locale}/projects`: the catalogue, with search, category, origin and sort filters and topic chips
 - `/{locale}/projects/{slug}`: a project page; the README loads as a deferred prop
+- `/{locale}/articles`, `/news`, `/blog`: the editorial sections, newest first, each with `/{section}/{slug}` pages
+- `/{locale}/links`: sites, YouTube channels, learning resources and awesome lists, with `/links/{slug}` pages
+
+A row requested under another section's URL 301s to its own section.
 
 Locales: `pt_BR`, `en`, `es`, `fr`, `de`. A bare `/` redirects by `Accept-Language`.
 
@@ -16,7 +20,7 @@ Locales: `pt_BR`, `en`, `es`, `fr`, `de`. A bare `/` redirects by `Accept-Langua
 
 The site keeps its own SQLite database, a mirror of the main site's catalogue:
 
-- the `sync-projects` tick pulls `GET /api/export/projects` from the main site on boot and then hourly, and replaces the mirror in one transaction.
+- the `sync-projects` tick pulls `GET /api/export/projects?scope=all` (catalogue, editorial and link rows, with each row's rendered `content`) from the main site on boot and then hourly, and replaces the mirror in one transaction.
 - READMEs come from `GET /api/export/projects/{slug}/readme`, already sanitized by the main site, and are cached in memory for 24 hours.
 
 | Env | Meaning |

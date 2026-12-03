@@ -60,6 +60,7 @@ pub struct Project {
     pub repo: Option<String>,
     pub category: String,
     pub title: Json<HashMap<String, String>>,
+    pub content: Json<HashMap<String, String>>,
     pub language: Option<String>,
     pub topics: Json<Vec<String>>,
     pub versions: Json<Vec<String>>,
@@ -85,6 +86,81 @@ impl Project {
             .into_iter()
             .find_map(|key| self.title.get(key).filter(|title| !title.is_empty()))
             .unwrap_or(&self.name)
+    }
+
+    pub fn section(&self) -> Section {
+        Section::of(&self.category)
+    }
+
+    /// Editorial rows and sites, videos and channels link out instead of mirroring a README.
+    pub fn has_readme(&self) -> bool {
+        !matches!(
+            self.category.as_str(),
+            "article" | "news" | "post" | "website" | "youtube_channel" | "youtube_video"
+        )
+    }
+}
+
+/// The public section a row lives under, mirroring the main site's `ProjectCategory::editorialSection()` / `linksSection()`.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Section {
+    Projects,
+    Articles,
+    News,
+    Blog,
+    Links,
+}
+
+impl Section {
+    pub const LINK_CATEGORIES: [&str; 5] = [
+        "website",
+        "youtube_channel",
+        "youtube_video",
+        "learning_resource",
+        "awesome_list",
+    ];
+
+    /// Every category kept out of the `/projects` catalogue.
+    pub const OUTSIDE_CATALOGUE: [&str; 8] = [
+        "article",
+        "news",
+        "post",
+        "website",
+        "youtube_channel",
+        "youtube_video",
+        "learning_resource",
+        "awesome_list",
+    ];
+
+    pub fn of(category: &str) -> Section {
+        match category {
+            "article" => Section::Articles,
+            "news" => Section::News,
+            "post" => Section::Blog,
+            category if Section::LINK_CATEGORIES.contains(&category) => Section::Links,
+            _ => Section::Projects,
+        }
+    }
+
+    pub fn path(self) -> &'static str {
+        match self {
+            Section::Projects => "projects",
+            Section::Articles => "articles",
+            Section::News => "news",
+            Section::Blog => "blog",
+            Section::Links => "links",
+        }
+    }
+
+    /// The single category an editorial section lists.
+    pub fn editorial_category(self) -> Option<&'static str> {
+        match self {
+            Section::Articles => Some("article"),
+            Section::News => Some("news"),
+            Section::Blog => Some("post"),
+            Section::Projects | Section::Links => None,
+        }
     }
 }
 
