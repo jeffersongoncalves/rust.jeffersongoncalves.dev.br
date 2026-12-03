@@ -67,7 +67,7 @@ fn site() -> Value {
                 "home": { "sponsors_body": "Keeping 70+ plugins alive." },
                 "about": { "title_1": "Jefferson", "title_2": "Gonçalves." },
                 "contact": { "title": "Contact" },
-                "privacy": { "title": "Privacy policy" },
+                "privacy": { "title": "Privacy policy", "sections": [{ "h": "Advertising (Google AdSense)" }] },
                 "mcp_guide": { "title": "MCP Server" },
             },
             "pt": { "stack": { "title": "Tecnologias" } },
@@ -220,7 +220,10 @@ async fn about_contact_privacy_and_mcp_pages_render(app: Application) {
 
     // The port's own policy, with the contact email filled in.
     let privacy = app.get("/pt_BR/privacy").await.assert_inertia();
-    privacy.component("Privacy").equals("copy.title", "Privacy policy");
+    privacy
+        .component("Privacy")
+        .equals("copy.title", "Privacy policy")
+        .missing("copy.sections");
     let first = privacy
         .prop("sections.0.p.0")
         .and_then(Value::as_str)

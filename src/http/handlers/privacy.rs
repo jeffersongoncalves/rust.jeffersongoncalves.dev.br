@@ -12,7 +12,8 @@ const UPDATED: &str = "2026-12-03";
 // runs no analytics, ads or visit log (the main site's policy describes those).
 pub async fn index(Params(Localized { locale }): Params<Localized>) -> laravel::Result<Page> {
     let site = actions::site().await;
-    let copy = actions::copy(&site, locale, "privacy");
+    let privacy = actions::copy(&site, locale, "privacy");
+    let copy = json!({ "title": privacy["title"], "sub": privacy["sub"] });
     let email = site["social"]["email"].as_str().unwrap_or_default();
     let policy = policy(locale.short());
     let fill = |text: &Value| {
