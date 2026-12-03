@@ -38,8 +38,7 @@ export interface StackItem {
     group: string;
     name: string;
     version: string | null;
-    packagist: string | null;
-    slug: string | null;
+    url: string;
     author: boolean;
     description: Record<string, string> | null;
 }

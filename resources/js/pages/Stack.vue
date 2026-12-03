@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Layout from '../components/Layout.vue';
 import { useI18n } from '../i18n';
@@ -10,7 +9,7 @@ const props = defineProps<{
     items: StackItem[] | null;
 }>();
 
-const { url, locale } = useI18n();
+const { locale } = useI18n();
 
 // Items arrive in group order; keep it while bucketing.
 const groups = computed(() => {
@@ -37,17 +36,7 @@ function description(item: StackItem): string {
                 <article v-for="item in group.items" :key="item.name" class="rounded-xl border border-ink-800 bg-ink-900/50 p-5">
                     <div class="flex items-baseline justify-between gap-3">
                         <h3 class="min-w-0 text-lg break-words text-ink-100">
-                            <Link v-if="item.slug" :href="url(`/projects/${item.slug}`)" class="hover:text-amber-400">{{ item.name }}</Link>
-                            <a
-                                v-else-if="item.packagist"
-                                :href="`https://packagist.org/packages/${item.packagist}`"
-                                target="_blank"
-                                rel="noopener"
-                                class="hover:text-amber-400"
-                            >
-                                {{ item.name }}
-                            </a>
-                            <template v-else>{{ item.name }}</template>
+                            <a :href="item.url" target="_blank" rel="noopener" class="hover:text-amber-400">{{ item.name }}</a>
                         </h3>
                         <span v-if="item.version" class="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-400">
                             {{ item.version }}

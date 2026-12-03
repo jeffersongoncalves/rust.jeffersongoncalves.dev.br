@@ -64,13 +64,11 @@ fn site() -> Value {
                 "os": { "page_title": "Open Source", "sponsors_count": "3 public sponsors." },
                 "sponsors": { "title_1": "Sponsor" },
                 "nav": { "sponsors": "Sponsors" },
-                "seo": { "stack": "The stack." },
                 "home": { "sponsors_body": "Keeping 70+ plugins alive." },
             },
             "pt": { "stack": { "title": "Tecnologias" } },
         },
         "stats": { "repos": 2, "public_sponsors": 3, "contributions": { "cells": [0, 4], "total": 9 }, "cards": [] },
-        "stack": [{ "group": "platform", "name": "laravel-b", "slug": "laravel-b", "author": true, "description": { "en": "Mine" } }],
         "social": { "sponsors": "https://github.com/sponsors/x" },
     })
 }
@@ -249,7 +247,11 @@ async fn site_pages_render_the_exported_copy_and_stats(app: Application) {
         .assert_inertia()
         .component("Stack")
         .equals("copy.title", "Tecnologias")
-        .equals("items.0.slug", "laravel-b");
+        .equals("items.1.name", "Laravel for Rust")
+        .equals(
+            "items.1.description.pt",
+            "Framework: rotas, modelos, migrations, cache, cliente HTTP e ticks agendados.",
+        );
 
     // A section the locale lacks falls back to English.
     app.get("/pt_BR/open-source")
