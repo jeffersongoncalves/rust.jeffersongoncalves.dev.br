@@ -2,7 +2,10 @@ pub mod editorials;
 pub mod home;
 pub mod links;
 pub mod locales;
+pub mod open_source;
 pub mod projects;
+pub mod sponsors;
+pub mod stack;
 
 use serde::Deserialize;
 

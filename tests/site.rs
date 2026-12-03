@@ -53,6 +53,26 @@ fn fake(after_zero: client::Sequence) -> Fake {
             "main.test/api/export/projects/*/readme",
             json!({ "html": "<h2>Install</h2>" }),
         )
+        .with("main.test/api/export/site", site())
+}
+
+fn site() -> Value {
+    json!({
+        "copy": {
+            "en": {
+                "stack": { "title": "Technologies", "groups": { "platform": "Platform" } },
+                "os": { "page_title": "Open Source", "sponsors_count": "3 public sponsors." },
+                "sponsors": { "title_1": "Sponsor" },
+                "nav": { "sponsors": "Sponsors" },
+                "seo": { "stack": "The stack." },
+                "home": { "sponsors_body": "Keeping 70+ plugins alive." },
+            },
+            "pt": { "stack": { "title": "Tecnologias" } },
+        },
+        "stats": { "repos": 2, "public_sponsors": 3, "contributions": { "cells": [0, 4], "total": 9 }, "cards": [] },
+        "stack": [{ "group": "platform", "name": "laravel-b", "slug": "laravel-b", "author": true, "description": { "en": "Mine" } }],
+        "social": { "sponsors": "https://github.com/sponsors/x" },
+    })
 }
 
 async fn seed(app: &Application) -> Fake {
@@ -217,6 +237,37 @@ async fn links_list_external_rows_only(app: Application) {
         .await
         .assert_inertia()
         .equals("section", "links");
+}
+
+#[laravel::test]
+async fn site_pages_render_the_exported_copy_and_stats(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/pt_BR/stack")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Stack")
+        .equals("copy.title", "Tecnologias")
+        .equals("items.0.slug", "laravel-b");
+
+    // A section the locale lacks falls back to English.
+    app.get("/pt_BR/open-source")
+        .await
+        .assert_inertia()
+        .component("OpenSource")
+        .equals("copy.sponsors_count", "3 public sponsors.")
+        .equals("stats.contributions.total", 9)
+        .equals("sponsorsBody", "Keeping 70+ plugins alive.")
+        .equals("top.0.slug", "laravel-b");
+
+    app.get("/en/sponsors")
+        .await
+        .assert_inertia()
+        .component("Sponsors")
+        .equals("copy.title_1", "Sponsor")
+        .equals("sponsors", 3)
+        .equals("social.sponsors", "https://github.com/sponsors/x");
 }
 
 #[laravel::test]

@@ -34,6 +34,23 @@ export interface Category {
     count: number;
 }
 
+export interface StackItem {
+    group: string;
+    name: string;
+    version: string | null;
+    packagist: string | null;
+    slug: string | null;
+    author: boolean;
+    description: Record<string, string> | null;
+}
+
+export interface SiteStats {
+    repos: number;
+    public_sponsors: number;
+    contributions: { cells: number[]; total: number };
+    cards: { label_key: string; target: number; suffix?: string; decimals?: number }[];
+}
+
 export interface Paginator<T> {
     data: T[];
     current_page: number;

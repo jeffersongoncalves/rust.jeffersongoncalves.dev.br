@@ -7,7 +7,16 @@ import type { Locale, SharedProps } from '../types';
 const page = usePage<SharedProps>();
 const { t, url, stack, locale } = useI18n();
 
-const nav = ['projects', 'articles', 'news', 'blog', 'links'] as const;
+const nav = [
+    ['projects', 'projects'],
+    ['articles', 'articles'],
+    ['news', 'news'],
+    ['blog', 'blog'],
+    ['links', 'links'],
+    ['open-source', 'openSource'],
+    ['stack', 'navStack'],
+    ['sponsors', 'sponsors'],
+] as const;
 const section = computed(() => page.url.split('?')[0].split('/')[2] ?? '');
 
 function switchTo(target: Locale): string {
@@ -30,13 +39,13 @@ function switchTo(target: Locale): string {
                     {{ t('home') }}
                 </Link>
                 <Link
-                    v-for="item in nav"
-                    :key="item"
-                    :href="url(`/${item}`)"
-                    :class="section === item ? 'text-amber-400' : 'text-ink-300 hover:text-ink-100'"
+                    v-for="[path, key] in nav"
+                    :key="path"
+                    :href="url(`/${path}`)"
+                    :class="section === path ? 'text-amber-400' : 'text-ink-300 hover:text-ink-100'"
                     class="text-sm"
                 >
-                    {{ t(item) }}
+                    {{ t(key) }}
                 </Link>
                 <div class="ml-auto flex items-center gap-1">
                     <Link

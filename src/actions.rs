@@ -9,7 +9,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Deserializer};
 
 use crate::config::services::MainSite;
-use crate::models::{Category, Project};
+use crate::models::{Category, Locale, Project};
 
 #[derive(Deserialize)]
 struct ExportPage {
@@ -155,6 +155,32 @@ pub async fn readme(slug: String) -> Option<String> {
         tracing::warn!(%slug, %error, "README fetch failed");
         None
     })
+}
+
+/// The main site's copy, stats, /stack items and /about data: fresh for an hour, served stale
+/// for up to a week while it refreshes in the background, `null` when the fetch fails cold.
+pub async fn site() -> serde_json::Value {
+    let site = cache::flexible("site", 1.hour(), 7.days(), async || {
+        let body: serde_json::Value = export_api().get("/api/export/site").await?.json()?;
+
+        laravel::Result::Ok(body)
+    })
+    .await;
+
+    site.unwrap_or_else(|error| {
+        tracing::warn!(%error, "site export fetch failed");
+        serde_json::Value::Null
+    })
+}
+
+/// `copy.{locale}.{key}` from the site export, falling back to English.
+pub fn copy(site: &serde_json::Value, locale: Locale, key: &str) -> serde_json::Value {
+    [locale.short(), "en"]
+        .into_iter()
+        .map(|short| &site["copy"][short][key])
+        .find(|value| !value.is_null())
+        .cloned()
+        .unwrap_or_default()
 }
 
 fn export_api() -> PendingRequest {

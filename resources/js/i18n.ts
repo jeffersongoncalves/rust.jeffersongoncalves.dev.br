@@ -64,6 +64,9 @@ const en = {
     watchVideo: "Open video",
     openChannel: "Open channel",
     visitSite: "Open site",
+    openSource: "Open Source",
+    navStack: "Tech",
+    sponsors: "Sponsors",
 };
 
 type Messages = typeof en;
@@ -132,6 +135,9 @@ const messages: Record<Locale, Messages> = {
         watchVideo: "Abrir vídeo",
         openChannel: "Abrir canal",
         visitSite: "Abrir site",
+        openSource: "Open Source",
+        navStack: "Tecnologias",
+        sponsors: "Sponsors",
     },
     es: {
         home: 'Inicio',
@@ -195,6 +201,9 @@ const messages: Record<Locale, Messages> = {
         watchVideo: "Abrir video",
         openChannel: "Abrir canal",
         visitSite: "Abrir sitio",
+        openSource: "Open Source",
+        navStack: "Tecnologías",
+        sponsors: "Sponsors",
     },
     fr: {
         home: 'Accueil',
@@ -258,6 +267,9 @@ const messages: Record<Locale, Messages> = {
         watchVideo: "Ouvrir la vidéo",
         openChannel: "Ouvrir la chaîne",
         visitSite: "Ouvrir le site",
+        openSource: "Open Source",
+        navStack: "Stack",
+        sponsors: "Sponsors",
     },
     de: {
         home: 'Start',
@@ -321,6 +333,9 @@ const messages: Record<Locale, Messages> = {
         watchVideo: "Video öffnen",
         openChannel: "Kanal öffnen",
         visitSite: "Seite öffnen",
+        openSource: "Open Source",
+        navStack: "Tech",
+        sponsors: "Sponsoren",
     },
 };
 
