@@ -51,8 +51,10 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" -v cargo-registry:/usr/local/c
 
 ```shell
 docker build -t rust-site .
-docker run -p 8000:8000 -e APP_KEY=... -e APP_URL=... -e EXPORT_API_TOKEN=... -v rust-site-storage:/app/storage rust-site
+docker run -p 8000:8000 -e APP_KEY=... -e APP_URL=... -e DATABASE_URL=postgres://... -e EXPORT_API_TOKEN=... rust-site
 ```
+
+The image has no database default: set `DATABASE_URL`. The default command (`serve`) migrates first; pass any other app command (`docker run rust-site route:list`) to run it instead, and set `RUN_MIGRATIONS=false` on extra containers. Logs go to stderr.
 
 ## License
 

@@ -20,12 +20,15 @@ COPY --from=binary /out-app ./app
 COPY public ./public
 COPY resources/views ./resources/views
 COPY --from=assets /src/public/build ./public/build
-RUN mkdir -p storage/app storage/logs && chown -R app:app storage
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint
+RUN mkdir -p storage/app storage/logs && chown -R app:app storage && chmod +x /usr/local/bin/entrypoint
 USER app
 # No database default here: process variables beat a mounted .env, so DATABASE_URL must come from the deploy.
-ENV APP_ENV=production APP_DEBUG=false SERVER_HOST=0.0.0.0 SERVER_PORT=8000
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr SERVER_HOST=0.0.0.0 SERVER_PORT=8000 \
+    RUN_MIGRATIONS=true
 EXPOSE 8000
 # Traefik only routes to a healthy container: probe every 2s while starting, or a redeploy sits dark until the first 30s check.
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --start-interval=2s --retries=3 CMD curl -fsS http://127.0.0.1:8000/up || exit 1
 # The catalogue is a mirror: migrate, then the sync-projects tick refills it on boot.
-CMD ["sh", "-c", "./app migrate --force && exec ./app"]
+ENTRYPOINT ["entrypoint"]
+CMD ["serve"]
