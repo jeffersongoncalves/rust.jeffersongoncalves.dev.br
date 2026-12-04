@@ -22,6 +22,8 @@ The public side of [jeffersongoncalves.dev.br](https://jeffersongoncalves.dev.br
 
 A row requested under another section's URL 301s to its own section. Pre-i18n URLs such as `/about` or `/projects/{slug}` 301 to the preferred locale, query kept.
 
+Every page is `noindex, follow` with its canonical on the main site (same path, `?page=` kept), so search engines index the main site and not this mirror.
+
 Locales: `pt_BR`, `en`, `es`, `fr`, `de`. A bare `/` redirects by `Accept-Language`.
 
 ## Data

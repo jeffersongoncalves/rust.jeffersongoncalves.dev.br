@@ -1,3 +1,4 @@
+# Every page is noindex with a canonical on jeffersongoncalves.dev.br, so no Sitemap line.
 # AI preferences (contentsignals.org): search and AI answers may use and cite
 # the site (it ships /llms.txt); no model training.
 User-agent: *
@@ -20,5 +21,3 @@ User-agent: Bytespider
 User-agent: Amazonbot
 User-agent: meta-externalagent
 Disallow: /
-
-Sitemap: https://rust.jeffersongoncalves.dev.br/sitemap.xml

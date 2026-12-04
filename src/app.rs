@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::{Application, inertia};
 
 use crate::actions;
-use crate::http::middleware::HandleInertiaRequests;
+use crate::http::middleware::{HandleInertiaRequests, canonical_on_main_site};
 use crate::routes;
 
 pub fn configure() -> ApplicationBuilder {
@@ -16,6 +16,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
+                web.append(canonical_on_main_site);
                 web.append(inertia::middleware(HandleInertiaRequests));
             });
         })
@@ -23,7 +24,8 @@ pub fn configure() -> ApplicationBuilder {
             head.defaults(
                 Head::new()
                     .title_template("%s · Jefferson Gonçalves")
-                    .canonical_with_query(["page"])
+                    // A mirror of the main site: kept out of search results, links still followed.
+                    .robots([Robots::NoIndex, Robots::Follow])
                     .og_type(OgType::Website)
                     .og_site_name("Jefferson Gonçalves"),
             );

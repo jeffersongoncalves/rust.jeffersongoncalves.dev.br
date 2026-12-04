@@ -291,7 +291,22 @@ async fn crawler_files_list_the_site(app: Application) {
         .assert_see("/en/projects/filament-a): About filament-a")
         .assert_see("## Blog\n- [post-e]");
 
-    app.get("/robots.txt").await.assert_ok().assert_see("Sitemap:");
+    app.get("/robots.txt").await.assert_ok().assert_see("Content-Signal");
+}
+
+#[laravel::test]
+async fn pages_defer_to_the_main_site_in_search(app: Application) {
+    let _http = seed(&app).await;
+
+    app.get("/en/blog?page=2&sort=x")
+        .await
+        .assert_head()
+        .link("canonical", "https://main.test/en/blog?page=2")
+        .has("robots");
+    app.get("/pt_BR/projects/filament-a")
+        .await
+        .assert_head()
+        .link("canonical", "https://main.test/pt_BR/projects/filament-a");
 }
 
 #[laravel::test]
